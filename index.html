@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #12294D;
+    --gold: #B8975A;
+    --gold-soft: #EFE6CF;
+    --gold-light: #E6D6AE;
+    --paper: #FAF9F5;
+    --ink: #2B3445;
+    --muted: #4A5568;
+    --line: #E4E1D8;
+    --bar-h: 64px;
+    --side-w: 248px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Montserrat, system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+  button, input { font: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .topbar :focus-visible { outline-color: var(--gold-light); }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 14px;
+    min-height: var(--bar-h); padding: 10px 24px;
+    background: var(--navy); border-bottom: 3px solid var(--gold);
+  }
+  .icon-btn {
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #3A4F7A; border-radius: 10px; background: none; color: #fff;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .icon-btn:hover { background: #1B3866; }
+  .lang { width: 56px; }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: 3px; color: #fff; text-decoration: none; }
+  .spacer { flex: 1; }
+  .search {
+    width: 320px; height: 44px; padding: 0 16px;
+    border: 0; border-radius: 10px; background: var(--paper);
+    font-size: 14px; font-weight: 500; color: var(--ink);
+  }
+  .search::placeholder { color: #5F6B7A; }
+  .avatar {
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: var(--gold); color: var(--navy); font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .shell { display: flex; min-height: calc(100vh - var(--bar-h)); }
+  .sidebar {
+    width: var(--side-w); flex-shrink: 0; padding: 16px 12px;
+    background: #fff; border-right: 1px solid var(--line);
+    transition: margin-left .25s ease;
+  }
+  body:not(.is-open) .sidebar { margin-left: calc(var(--side-w) * -1); }
+  .agency { display: flex; align-items: center; gap: 10px; padding: 8px 14px 14px; }
+  .agency-mark {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: var(--navy); color: var(--gold-light); font-size: 14px; font-weight: 700;
+  }
+  .agency-name { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .drawer-close { display: none; margin-left: auto; border-color: var(--line); color: var(--navy); }
+  .drawer-close:hover { background: var(--paper); }
+  .nv {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 4px; padding: 0 14px;
+    border-radius: 10px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none;
+  }
+  .nv:hover { background: #F4F1E6; }
+  .nv.active { background: var(--gold-soft); color: var(--navy); }
+  .nv svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .group { margin: 18px 0 8px; padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .backdrop { display: none; }
+
+  /* ---------- Content ---------- */
+  .content { flex: 1; min-width: 0; padding: 28px 32px; }
+  h1 { margin: 0; font-size: 26px; font-weight: 700; color: var(--navy); }
+  .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .actions { display: flex; gap: 10px; }
+  .btn { height: 48px; padding: 0 20px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-primary { border: 0; background: var(--navy); color: #fff; }
+  .btn-outline { border: 1.5px solid var(--navy); background: #fff; color: var(--navy); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { min-height: 44px; padding: 0 18px; border: 1px solid #D9D4C3; border-radius: 999px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); }
+  td { padding: 14px 16px; border-bottom: 1px solid #F0EDE2; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  td b { color: var(--navy); }
+  .badge { display: inline-block; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .ok { background: #E4F2EA; color: #1F6B4A; }
+  .warn { background: #FBEFD2; color: #8A5A00; }
+  .bad { background: #F9E3DF; color: #9B2C1F; }
+  .info { background: #EEF0F4; color: var(--ink); }
+
+  /* ---------- Small screens: sidebar becomes a drawer ---------- */
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; overflow-y: auto;
+      margin-left: 0 !important; transform: translateX(-100%);
+      transition: transform .25s ease; box-shadow: 0 0 40px rgba(11, 27, 54, .25);
+    }
+    body.is-open .sidebar { transform: none; }
+    body.is-open .backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(11, 27, 54, .5); }
+    .drawer-close { display: flex; }
+    .content { padding: 20px 16px; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 10px 12px; gap: 8px 10px; }
+    .search { order: 5; flex: 1 1 100%; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Close menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="chev" d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <a class="brand" href="#mutamers">NOOR</a>
+  <span class="spacer"></span>
+  <input class="search" id="search" type="search" placeholder="Search pilgrims (Ctrl+K)" aria-label="Search">
+  <button class="icon-btn lang" type="button" aria-label="Language">EN</button>
+  <button class="avatar" type="button" aria-label="Profile">AB</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Menu">
+    <div class="agency">
+      <span class="agency-mark" aria-hidden="true">A</span>
+      <span class="agency-name">[Agency name]</span>
+      <button class="icon-btn drawer-close" type="button" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Main">
+      <a class="nv" href="#mutamers" data-route="mutamers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.2.6 3.5 2.4 3.5 5.7"/></svg>Mutamers</a>
+      <a class="nv" href="#pilgrims" data-route="pilgrims"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>Pilgrims</a>
+      <a class="nv" href="#lists" data-route="lists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Lists</a>
+      <a class="nv" href="#payments" data-route="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Payments</a>
+      <a class="nv" href="#documents" data-route="documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Documents</a>
+      <a class="nv" href="#partners" data-route="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Partners</a>
+      <p class="group">Owner only</p>
+      <a class="nv" href="#approvals" data-route="approvals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Approvals</a>
+      <a class="nv" href="#settings" data-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</a>
+    </nav>
+  </aside>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="content" id="main">
+    <!-- Mutamers: empty for now -->
+    <section data-page="mutamers" hidden>
+      <h1>Mutamers</h1>
+    </section>
+
+    <section data-page="pilgrims" hidden>
+      <div class="page-head">
+        <h1>Pilgrims</h1>
+        <div class="actions">
+          <button class="btn btn-outline" type="button">+ Add payment</button>
+          <button class="btn btn-primary" type="button">+ Add pilgrim</button>
+        </div>
+      </div>
+      <div class="chips">
+        <button class="chip on" type="button">All</button>
+        <button class="chip" type="button">Unpaid</button>
+        <button class="chip" type="button">Missing documents</button>
+        <button class="chip" type="button">On hold</button>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Pilgrims (sample data)">
+          <thead>
+            <tr><th>Name</th><th>Belongs to</th><th>Days</th><th>Documents</th><th>Payment</th><th>Visa</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Abdul Rahim</b></td><td>Agent A</td><td>21</td><td><span class="badge ok">Complete</span></td><td><span class="badge ok">Paid</span></td><td><span class="badge ok">Issued</span></td></tr>
+            <tr><td><b>Fatima Noori</b></td><td>Own agency</td><td>15</td><td><span class="badge ok">Complete</span></td><td><span class="badge warn">Due</span></td><td><span class="badge warn">On hold until paid</span></td></tr>
+            <tr><td><b>Hamid Safi</b></td><td>Agency B</td><td>21</td><td><span class="badge bad">Missing: ID back</span></td><td><span class="badge ok">Paid</span></td><td><span class="badge info">In process</span></td></tr>
+            <tr><td><b>Zainab Rahimi</b></td><td>Agent A</td><td>21</td><td><span class="badge ok">Complete</span></td><td><span class="badge warn">Due · pay later approved</span></td><td><span class="badge ok">Issued</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-page="lists" hidden><h1>Lists</h1></section>
+    <section data-page="payments" hidden><h1>Payments</h1></section>
+    <section data-page="documents" hidden><h1>Documents</h1></section>
+    <section data-page="partners" hidden><h1>Partners</h1></section>
+    <section data-page="approvals" hidden><h1>Approvals</h1></section>
+    <section data-page="settings" hidden><h1>Settings</h1></section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var toggle = document.getElementById('toggle');
+  var chev = document.getElementById('chev');
+  var sidebar = document.getElementById('sidebar');
+  var search = document.getElementById('search');
+  var small = window.matchMedia('(max-width: 900px)');
+  var KEY = 'noor.sidebar';
+
+  function savedOpen() {
+    try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; }
+  }
+
+  function setOpen(open, remember) {
+    body.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    chev.setAttribute('d', open ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6');
+    sidebar.inert = !open;
+    if (remember && !small.matches) {
+      try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
+    }
+  }
+
+  // Open by default on big screens (or as last saved); closed drawer on phones.
+  setOpen(small.matches ? false : savedOpen(), false);
+
+  toggle.addEventListener('click', function () {
+    var open = !body.classList.contains('is-open');
+    setOpen(open, true);
+    if (open && small.matches) sidebar.querySelector('.nv').focus();
+  });
+
+  document.querySelector('.backdrop').addEventListener('click', function () { setOpen(false, false); });
+  document.querySelector('.drawer-close').addEventListener('click', function () { setOpen(false, false); toggle.focus(); });
+  small.addEventListener('change', function () { setOpen(small.matches ? false : savedOpen(), false); });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      search.focus();
+    }
+    if (e.key === 'Escape' && small.matches && body.classList.contains('is-open')) {
+      setOpen(false, false);
+      toggle.focus();
+    }
+  });
+
+  // Pages: the menu items switch between sections using the # part of the address.
+  var pages = Array.prototype.slice.call(document.querySelectorAll('[data-page]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-route]'));
+
+  function showPage() {
+    var name = location.hash.slice(1);
+    if (!pages.some(function (p) { return p.dataset.page === name; })) name = 'mutamers';
+    pages.forEach(function (p) { p.hidden = p.dataset.page !== name; });
+    links.forEach(function (a) {
+      var on = a.dataset.route === name;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = document.querySelector('[data-page="' + name + '"] h1').textContent + ' | NOOR';
+    if (small.matches) setOpen(false, false);
+  }
+
+  window.addEventListener('hashchange', showPage);
+  showPage();
+})();
+</script>
+</body>
+</html>
